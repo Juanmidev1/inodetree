@@ -93,6 +93,27 @@ jobs:
       - run: cargo build --release --locked
       - run: cargo install cargo-generate-rpm --locked
       - run: cargo generate-rpm
+      - run: cargo install cargo-deb --locked
+      - run: cargo deb --no-build
+      - name: Build AppImage
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+          APPIMAGETOOL_SHA256_x86_64: ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+          APPIMAGETOOL_SHA256_aarch64: f0837e7448a0c1e4e650a93bb3e85802546e60654ef287576f46c71c126a9158
+        run: |
+          appdir=target/AppDir
+          rm -rf "$appdir"
+          install -Dm755 target/release/inodetree "$appdir/usr/bin/inodetree"
+          install -Dm644 assets/inodetree.desktop assets/inodetree.svg -t "$appdir"
+          ln -s usr/bin/inodetree "$appdir/AppRun"
+          curl -fsSLo appimagetool "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-$ARCH.AppImage"
+          expected_sha="APPIMAGETOOL_SHA256_$ARCH"
+          echo "${!expected_sha}  appimagetool" | sha256sum -c
+          chmod +x appimagetool
+          mkdir -p dist
+          # The container has no FUSE, so the tool must unpack itself instead of mounting
+          ./appimagetool --appimage-extract-and-run "$appdir" "dist/inodetree-${VERSION}-$ARCH.AppImage"
       - name: Build tarball and checksums
         run: |
           name="inodetree-${VERSION}-linux-${{ matrix.arch }}"
@@ -100,15 +121,17 @@ jobs:
           cp target/release/inodetree LICENSE README.md "dist/$name/"
           cp assets/inodetree.desktop assets/inodetree.svg "dist/$name/assets/"
           tar -C dist -czf "dist/$name.tar.gz" "$name"
-          cp target/generate-rpm/*.rpm dist/
+          cp target/generate-rpm/*.rpm target/debian/*.deb dist/
           cd dist
-          sha256sum "$name.tar.gz" ./*.rpm > "SHA256SUMS-${{ matrix.arch }}"
+          sha256sum "$name.tar.gz" ./*.rpm ./*.deb ./*.AppImage > "SHA256SUMS-${{ matrix.arch }}"
       - uses: actions/upload-artifact@v4
         with:
           name: package-${{ matrix.arch }}
           path: |
             dist/*.tar.gz
             dist/*.rpm
+            dist/*.deb
+            dist/*.AppImage
             dist/SHA256SUMS-*
 
   release:
@@ -132,4 +155,4 @@ jobs:
           case "$GITHUB_REF_NAME" in *-*) flags="$flags --prerelease" ;; esac
           # shellcheck disable=SC2086
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" $flags \
-            ./*.rpm ./*.tar.gz SHA256SUMS
+            ./*.rpm ./*.deb ./*.AppImage ./*.tar.gz SHA256SUMS
