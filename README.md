@@ -30,7 +30,8 @@ a size-sorted directory tree, a per-extension breakdown, and an interactive tree
 Pre-built packages are attached to each
 [GitHub release](https://github.com/Juanmidev1/inodetree/releases). They are built on
 AlmaLinux 9, so they need glibc 2.34 or newer: RHEL, Rocky and Alma 9 or later, current
-Fedora, and current openSUSE. RHEL 8 is not supported.
+Fedora, current openSUSE, Debian 12 or later, and Ubuntu 22.04 or later. RHEL 8 is not
+supported.
 
 The packages are not signed.
 
@@ -49,6 +50,24 @@ sudo zypper --no-gpg-checks install ./inodetree-0.1.0-1.x86_64.rpm
 ```
 
 Use the `aarch64` file on ARM machines. Each release also lists `SHA256SUMS`.
+
+### Debian, Ubuntu
+
+Replace `0.2.1` with the version you downloaded, and `amd64` with `arm64` on ARM machines.
+
+```sh
+sudo apt install ./inodetree_0.2.1-1_amd64.deb
+```
+
+### AppImage (any distribution)
+
+The AppImage runs without installing anything. It does not add inodetree to the application
+menu.
+
+```sh
+chmod +x inodetree-0.2.1-x86_64.AppImage
+./inodetree-0.2.1-x86_64.AppImage
+```
 
 ### Other distributions (tarball)
 
@@ -98,7 +117,7 @@ cargo build --release
 ## Runtime requirements (Linux)
 
 The GUI needs an OpenGL stack and a keyboard library, which every desktop distribution
-already ships: `libEGL.so.1` and `libxkbcommon.so.0` (the RPM requires both). It runs on
+already ships: `libEGL.so.1` and `libxkbcommon.so.0` (the RPM and the .deb require both). It runs on
 Wayland and on X11.
 
 ## Usage
@@ -152,6 +171,8 @@ cargo install cargo-generate-rpm
 cargo build --release
 cargo generate-rpm
 ```
+
+The .deb is built the same way with `cargo install cargo-deb` and `cargo deb`.
 
 Releases are built by GitHub Actions when a tag such as `v0.1.0` is pushed. The tag must
 match the version in `Cargo.toml`.
