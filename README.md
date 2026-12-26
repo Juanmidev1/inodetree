@@ -90,8 +90,22 @@ maintainer does not use macOS, so the port is only checked by the automated buil
 CI. macOS users are welcome to maintain it, and issues and pull requests that improve it are
 appreciated.
 
-There are no pre-built macOS packages. Build from source (below). Some things work differently
-on macOS:
+There are no pre-built macOS packages, but there is a Homebrew formula in this repository. It
+builds from source, so it pulls in Rust as a build dependency and takes about half a minute:
+
+```sh
+brew tap Juanmidev1/inodetree https://github.com/Juanmidev1/inodetree
+brew install inodetree
+```
+
+The formula also builds `Inodetree.app`, with an icon, so it shows up in Launchpad and Spotlight. Homebrew can't write to `/Applications` itself, so link it once:
+
+```sh
+ln -sf "$(brew --prefix inodetree)/Inodetree.app" /Applications/Inodetree.app
+```
+
+`brew install --HEAD inodetree` builds the current `main` instead of the latest tag. You can also
+build from source yourself (below). Some things work differently on macOS:
 
 - Scanning folders such as `~/Library` needs Full Disk Access for the terminal or app that runs
   inodetree.
