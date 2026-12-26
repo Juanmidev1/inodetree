@@ -98,6 +98,12 @@ brew tap Juanmidev1/inodetree https://github.com/Juanmidev1/inodetree
 brew install inodetree
 ```
 
+The formula also builds `Inodetree.app`, with an icon, so it shows up in Launchpad and Spotlight. Homebrew can't write to `/Applications` itself, so link it once:
+
+```sh
+ln -sf "$(brew --prefix inodetree)/Inodetree.app" /Applications/Inodetree.app
+```
+
 `brew install --HEAD inodetree` builds the current `main` instead of the latest tag. You can also
 build from source yourself (below). Some things work differently on macOS:
 
